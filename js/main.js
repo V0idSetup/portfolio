@@ -122,68 +122,6 @@
   }
 
 
-  /* ---------- Parcours & développement ---------- */
-  function videoEmbed(src) {
-    let m = src.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
-    let url = m && `https://www.youtube-nocookie.com/embed/${m[1]}`;
-    if (!url && (m = src.match(/vimeo\.com\/(?:video\/)?(\d+)/))) url = `https://player.vimeo.com/video/${m[1]}`;
-    if (url) {
-      const f = document.createElement("iframe");
-      f.src = url; f.loading = "lazy"; f.allowFullscreen = true;
-      f.allow = "accelerometer; encrypted-media; picture-in-picture; fullscreen";
-      return f;
-    }
-    const v = document.createElement("video");   // fichier local (mp4 / webm)
-    v.src = src; v.controls = true; v.preload = "metadata"; v.playsInline = true;
-    return v;
-  }
-
-  function renderCarriere() {
-    const root = $("#carriere");
-    root.innerHTML = "";
-    if (typeof CARRIERE === "undefined" || !(CARRIERE.blocs || []).length) return;
-    const titre = tr(CARRIERE.titre);
-    const sec = el("section", "proj-section");
-    sec.id = "carriere-section";
-    sec.innerHTML = `
-      <div class="wrap">
-        <div class="proj-head reveal">
-          <p class="ref mono">${esc(CARRIERE.ref || "")}</p>
-          <h2>${esc(titre)}</h2>
-          <div class="proj-desc">${paras(CARRIERE.desc).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}</div>
-        </div>
-        <div class="career-list"></div>
-      </div>`;
-    const list = $(".career-list", sec);
-    CARRIERE.blocs.forEach(b => {
-      const texts = paras(b.texte).filter(Boolean);
-      const bt = tr(b.titre);
-      const blk = el("div", "career-block reveal");
-      if (bt || texts.length) {
-        blk.append(el("div", "career-text", (bt ? `<h3>${esc(bt)}</h3>` : "") + texts.map(t => `<p>${esc(t)}</p>`).join("")));
-      } else blk.classList.add("no-text");
-      if (b.video) {
-        const fig = el("figure", "career-media");
-        const v = videoEmbed(b.video);
-        if (v.tagName === "VIDEO") {
-          if (b.poster) v.poster = b.poster;
-          v.addEventListener("error", () => { fig.remove(); blk.classList.add("no-media"); });
-        }
-        fig.append(v);
-        const cap = tr(b.legende);
-        if (cap) fig.append(el("figcaption", null, esc(cap)));
-        blk.append(fig);
-      } else blk.classList.add("no-media");
-      list.append(blk);
-    });
-    root.append(sec);
-
-    const a = el("a", null, esc(titre));
-    a.href = "#" + sec.id;
-    a.dataset.dyn = "1";
-    $("#nav").append(a);
-  }
-
   function card(p) {
     const a = el("a", "card reveal");
     a.href = "#projet-" + p.dossier;
@@ -465,7 +403,6 @@
     applyStatic();
     renderProfil();
     renderProjets();
-    renderCarriere();
     observers();
     route();
   }
